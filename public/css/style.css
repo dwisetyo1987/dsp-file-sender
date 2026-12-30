@@ -107,3 +107,18 @@ footer { display: flex; justify-content: space-between; gap: 12px; padding: 20px
 #ready-section > .action-row { margin-top: 7px; margin-bottom: 15px; }
 .prepare-status { min-height: 0; margin: 10px 0 0; line-height: 1.5; }
 .prepare-status:empty { display: none; }
+
+/* Chunk navigation and per-chunk receiver status. */
+.chunk-selector { margin-top: 14px; padding: 13px; border-radius: 10px; background: #0d1726; }
+.chunk-selector label { font-size: 12px; font-weight: 700; }
+.chunk-selector input { width: 100%; margin: 12px 0 5px; accent-color: #a8e6cf; cursor: pointer; }
+.chunk-selector input:disabled { opacity: .4; cursor: not-allowed; }
+.chunk-legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 13px 0 9px; color: #aab8ca; font-size: 11px; }
+.chunk-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend-dot { width: 9px; height: 9px; display: inline-block; border-radius: 3px; }
+.legend-dot.received { background: #65c9a5; }
+.legend-dot.missing { background: #b75d6a; }
+.chunk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 5px; max-height: 220px; overflow: auto; padding: 2px; }
+.chunk-cell { display: grid; place-items: center; min-height: 30px; border-radius: 6px; font-size: 10px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.chunk-cell.received { color: #09251b; background: #65c9a5; }
+.chunk-cell.missing { color: #ffe8eb; background: #713c49; border: 1px solid #a75a69; }
