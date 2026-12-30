@@ -17,6 +17,7 @@ const broadcastStatus = $("#broadcast-status");
 const qrProgress = $("#qr-progress");
 const currentChunkLabel = $("#current-chunk");
 const senderProgress = $("#sender-progress");
+const chunkSlider = $("#chunk-slider");
 const scanButton = $("#scan-button");
 const scanStopButton = $("#scan-stop-button");
 const receiveStatus = $("#receive-status");
@@ -24,6 +25,7 @@ const receiveProgress = $("#receive-progress");
 const receiveCount = $("#receive-count");
 const receiveProgressBar = $("#receive-progress-bar");
 const missingCount = $("#missing-count");
+const receiveChunkGrid = $("#receive-chunk-grid");
 const downloadResult = $("#download-result");
 const resultTitle = $("#result-title");
 const resultDescription = $("#result-description");
@@ -196,6 +198,10 @@ async function prepareTransfer(files = Array.from(fileInput.files || [])) {
     const readyDataUrl = makeQrDataUrl(JSON.stringify(manifest));
     preparedTransfer = { manifest, chunks, readyDataUrl };
     currentChunkIndex = 0;
+    chunkSlider.disabled = false;
+    chunkSlider.min = "0";
+    chunkSlider.max = String(chunks.length - 1);
+    chunkSlider.value = "0";
     $("#stat-files").textContent = `${files.length} file${files.length > 1 ? "s" : ""}`;
     $("#stat-size").textContent = formatBytes(totalBytes);
     $("#stat-chunks").textContent = `${chunks.length.toLocaleString("id-ID")} QR`;
@@ -231,6 +237,8 @@ function renderSenderChunk() {
   $("#qr-caption").textContent = `QR Data ${index + 1} dari ${chunks.length}`;
   currentChunkLabel.textContent = `${index + 1} / ${chunks.length}`;
   senderProgress.style.width = `${((index + 1) / chunks.length) * 100}%`;
+  chunkSlider.max = String(chunks.length - 1);
+  chunkSlider.value = String(index);
 }
 
 function startBroadcastTimer() {
@@ -243,9 +251,8 @@ function startBroadcastTimer() {
 
 function startBroadcast() {
   if (!preparedTransfer || broadcastTimer) return;
-  currentChunkIndex = 0;
   renderSenderChunk();
-  broadcastStatus.textContent = "Mengirim berulang. QR akan kembali ke awal setelah chunk terakhir.";
+  broadcastStatus.textContent = "Mengirim berulang. Geser slider kapan saja untuk memilih chunk tertentu; timer melanjutkan dari posisi tersebut.";
   qrProgress.hidden = false;
   sendButton.disabled = true;
   stopButton.disabled = false;
@@ -270,9 +277,23 @@ function updateReceiveProgress() {
   const count = receivedChunks.size;
   receiveCount.textContent = `${count.toLocaleString("id-ID")} / ${total.toLocaleString("id-ID")}`;
   receiveProgressBar.style.width = `${(count / total) * 100}%`;
+  const missing = [];
+  receiveChunkGrid.replaceChildren();
+  const fragment = document.createDocumentFragment();
+  for (let index = 0; index < total; index += 1) {
+    const received = receivedChunks.has(index);
+    const cell = document.createElement("span");
+    cell.className = `chunk-cell ${received ? "received" : "missing"}`;
+    cell.textContent = String(index + 1);
+    cell.title = `Chunk ${index + 1}: ${received ? "diterima" : "belum diterima"}`;
+    cell.setAttribute("aria-label", cell.title);
+    fragment.append(cell);
+    if (!received) missing.push(index + 1);
+  }
+  receiveChunkGrid.append(fragment);
   missingCount.textContent = count === total
     ? "Semua chunk diterima. Memvalidasi file…"
-    : `${(total - count).toLocaleString("id-ID")} chunk belum diterima. QR yang terlewat akan diperoleh pada putaran berikutnya.`;
+    : `${missing.length.toLocaleString("id-ID")} chunk belum diterima: ${missing.join(", ")}.`;
 }
 
 async function stopScanner() {
@@ -429,6 +450,11 @@ sendButton.addEventListener("click", startBroadcast);
 stopButton.addEventListener("click", stopBroadcast);
 speedSlider.addEventListener("input", updateEstimate);
 scanButton.addEventListener("click", startScanner);
+chunkSlider.addEventListener("input", () => {
+  if (!preparedTransfer) return;
+  currentChunkIndex = Number(chunkSlider.value);
+  renderSenderChunk();
+});
 scanStopButton.addEventListener("click", async () => {
   await stopScanner();
   receiveStatus.textContent = "Kamera dihentikan. Data yang sudah diterima tetap tersimpan selama halaman ini terbuka.";
