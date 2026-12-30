@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Kirim file secara langsung melalui rangkaian QR Code dinamis.">
+  <title>DSP File Sender</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <script src="./js/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="DSP File Sender beranda">
+      <span class="brand-mark">DSP</span>
+      <span>File Sender</span>
+    </a>
+    <span class="privacy-label">Transfer langsung · Tanpa cloud</span>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">DIRECT OPTICAL TRANSFER</p>
+      <h1>Kirim file lewat <span>QR Code.</span></h1>
+      <p class="intro">Pindahkan file antarperangkat melalui layar dan kamera. File tidak perlu diunggah ke server penyimpanan.</p>
+    </section>
+
+    <nav class="mode-switch" aria-label="Mode transfer">
+      <button class="mode-button active" type="button" data-view="send" aria-pressed="true">Kirim</button>
+      <button class="mode-button" type="button" data-view="receive" aria-pressed="false">Terima</button>
+    </nav>
+
+    <section id="send-view" class="panel" aria-labelledby="send-title">
+      <div class="panel-heading">
+        <div>
+          <p class="step-label">MODE PENGIRIM</p>
+          <h2 id="send-title">Pilih file</h2>
+        </div>
+        <span class="step-number">01</span>
+      </div>
+      <label class="dropzone" for="file-input">
+        <span class="upload-icon" aria-hidden="true">＋</span>
+        <strong>Pilih satu atau beberapa file</strong>
+        <span>File diproses di browser perangkat ini.</span>
+        <span class="choose-button">Pilih file</span>
+      </label>
+      <input id="file-input" class="visually-hidden" type="file" multiple>
+      <div id="file-summary" class="file-summary" aria-live="polite">
+        <strong>Belum ada file dipilih</strong>
+        <span>Pilih file untuk melihat daftar dan ukuran totalnya.</span>
+      </div>
+      <p class="notice">Mesin pemecah file dan generator QR akan ditambahkan pada tahap berikutnya. Belum ada data yang dikirim pada versi ini.</p>
+    </section>
+
+    <section id="receive-view" class="panel" aria-labelledby="receive-title" hidden>
+      <div class="panel-heading">
+        <div>
+          <p class="step-label">MODE PENERIMA</p>
+          <h2 id="receive-title">Terima file</h2>
+        </div>
+        <span class="step-number">02</span>
+      </div>
+      <div class="receiver-placeholder">
+        <span class="camera-icon" aria-hidden="true">◎</span>
+        <strong>Area pemindai QR</strong>
+        <p>Pemindai kamera akan tersedia setelah protokol transfer dan perakitan chunk selesai dibuat.</p>
+      </div>
+      <p class="notice">Saat pemindai diimplementasikan, browser akan meminta izin kamera. Akses kamera memerlukan HTTPS atau localhost.</p>
+    </section>
+
+    <section class="how-it-works">
+      <p class="step-label">ALUR TRANSFER</p>
+      <div class="flow">
+        <div><span>1</span><strong>Pilih file</strong><small>Di perangkat pengirim</small></div>
+        <div><span>2</span><strong>Pindai QR</strong><small>Layar ke kamera</small></div>
+        <div><span>3</span><strong>Unduh file</strong><small>Di perangkat penerima</small></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>DSP File Sender</span>
+    <span>Eksperimen transfer optik langsung</span>
+  </footer>
+</body>
+</html>
