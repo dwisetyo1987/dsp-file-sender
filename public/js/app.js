@@ -283,6 +283,7 @@ async function completeReceive() {
   const manifest = receivedManifest;
   receiveStatus.textContent = "Semua chunk diterima. Memeriksa SHA-256…";
   await stopScanner();
+  scanButton.disabled = true;
 
   const parts = [];
   let totalLength = 0;
@@ -306,8 +307,9 @@ async function completeReceive() {
   const actualHash = await sha256Hex(completeBytes.buffer);
   if (actualHash !== manifest.payloadHash) {
     receivedChunks.clear();
-    receiveProgress.hidden = true;
+    updateReceiveProgress();
     receiveStatus.textContent = "Validasi SHA-256 gagal. Data direset; mulai pindai QR Data lagi untuk mengumpulkan ulang.";
+    scanButton.disabled = false;
     await startScanner();
     return;
   }
@@ -344,6 +346,8 @@ async function handleScannedText(decodedText) {
   try { packet = JSON.parse(decodedText); } catch { return; }
 
   if (packet.kind === "ready" && packet.protocol === "DSPFS1") {
+    if (!packet.transferId || !Number.isInteger(packet.totalChunks) || packet.totalChunks < 1 ||
+        packet.totalChunks > 1000000 || typeof packet.payloadHash !== "string") return;
     if (receivedManifest && receivedManifest.transferId === packet.transferId) return;
     receivedManifest = packet;
     receivedChunks = new Map();
