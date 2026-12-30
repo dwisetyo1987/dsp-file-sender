@@ -86,7 +86,7 @@ function renderSelectedFiles() {
   prepareStatus.textContent = "";
   if (!files.length) {
     fileSummary.innerHTML = "<strong>Belum ada file dipilih</strong><span>Pilih file untuk melihat daftar dan ukuran totalnya.</span>";
-    return;
+    return files;
   }
   const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
   const heading = document.createElement("strong");
@@ -104,7 +104,7 @@ function renderSelectedFiles() {
     list.append(item);
   });
   fileSummary.replaceChildren(heading, list);
-  prepareTransfer();
+  return files;
 }
 
 async function sha256Hex(buffer) {
@@ -143,9 +143,8 @@ function updateEstimate() {
   if (broadcastTimer) startBroadcastTimer();
 }
 
-async function prepareTransfer() {
+async function prepareTransfer(files = Array.from(fileInput.files || [])) {
   const sequence = ++prepareSequence;
-  const files = Array.from(fileInput.files || []);
   if (!files.length) return;
   if (!window.crypto || !crypto.subtle) {
     prepareStatus.textContent = "Web Crypto memerlukan HTTPS atau localhost.";
@@ -422,7 +421,10 @@ async function startScanner() {
 }
 
 modeButtons.forEach((button) => button.addEventListener("click", () => showView(button.dataset.view)));
-fileInput.addEventListener("change", renderSelectedFiles);
+fileInput.addEventListener("change", async () => {
+  const files = renderSelectedFiles();
+  if (files.length) await prepareTransfer(files);
+});
 sendButton.addEventListener("click", startBroadcast);
 stopButton.addEventListener("click", stopBroadcast);
 speedSlider.addEventListener("input", updateEstimate);
