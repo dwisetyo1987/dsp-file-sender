@@ -51,10 +51,7 @@
         <span>Pilih file untuk melihat daftar dan ukuran totalnya.</span>
       </div>
 
-      <div class="action-row">
-        <button id="prepare-button" class="button button-primary" type="button" disabled>Siapkan QR</button>
-        <span id="prepare-status" class="muted small" role="status"></span>
-      </div>
+      <p id="prepare-status" class="prepare-status muted small" role="status" aria-live="polite"></p>
 
       <section id="ready-section" class="transfer-section" hidden>
         <div class="section-title-row">
@@ -64,6 +61,10 @@
         <div class="qr-layout">
           <div class="qr-frame"><img id="qr-image" alt="QR code transfer" hidden></div>
           <p id="qr-caption" class="muted small">Pindai QR Ready dari perangkat penerima.</p>
+        </div>
+        <div class="action-row">
+          <button id="send-button" class="button button-primary" type="button" disabled>KIRIM</button>
+          <button id="stop-button" class="button button-danger" type="button" disabled>STOP</button>
         </div>
 
         <div class="stats-grid">
@@ -92,10 +93,6 @@
         <div class="qr-progress" id="qr-progress" hidden>
           <div class="section-title-row compact"><span>QR yang sedang ditampilkan</span><strong id="current-chunk">0 / 0</strong></div>
           <div class="progress-track"><span id="sender-progress"></span></div>
-        </div>
-        <div class="action-row">
-          <button id="send-button" class="button button-primary" type="button" disabled>KIRIM</button>
-          <button id="stop-button" class="button button-danger" type="button" disabled>STOP</button>
         </div>
         <p class="notice">QR Data akan terus berulang dari awal setelah mencapai chunk terakhir. Pengirim berhenti hanya saat tombol STOP ditekan.</p>
       </section>
