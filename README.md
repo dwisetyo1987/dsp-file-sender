@@ -1,43 +1,48 @@
 # DSP File Sender
 
-Kirim file secara langsung menggunakan rangkaian QR Code dinamis.
+DSP File Sender adalah aplikasi web untuk mengirim file secara langsung melalui rangkaian QR Code dinamis. Target arsitektur produksi adalah **static web app**: pemrosesan file berlangsung di browser dan tidak membutuhkan server penyimpanan file.
 
-## Menjalankan server
+## Hosting di GitHub Pages
 
-Memerlukan Node.js 20 atau lebih baru.
+Repository ini menyiapkan GitHub Actions untuk menerbitkan isi folder `public/` ke GitHub Pages setiap kali ada push ke branch `main`.
+
+1. Buka **Settings → Pages** pada repository GitHub.
+2. Pada **Build and deployment → Source**, pilih **GitHub Actions**.
+3. Pastikan workflow **Deploy static site to GitHub Pages** berjalan pada tab **Actions**.
+4. Setelah deployment sukses, buka URL Pages yang ditampilkan pada workflow atau halaman Settings → Pages.
+
+Workflow: [Deploy static site to GitHub Pages](.github/workflows/pages.yml)
+
+## Menjalankan lokal di Termux
+
+Untuk menguji versi static tanpa menjalankan backend Node.js, masuk ke folder repository lalu jalankan:
+
+```bash
+python -m http.server 8080 --directory public
+```
+
+Buka `http://localhost:8080` pada browser perangkat yang sama.
+
+Server Express lama tetap tersedia sebagai opsi server pengembangan:
 
 ```bash
 npm install
-cp .env.example .env
 npm start
 ```
 
-Jika sertifikat TLS belum dikonfigurasi, server berjalan melalui HTTP untuk pengembangan lokal.
+## Status pengembangan
 
-## Mengaktifkan HTTPS
+- [x] Kerangka aplikasi static HTML/CSS/JavaScript.
+- [x] Navigasi mode Kirim dan Terima.
+- [x] Pemilihan banyak file dan ringkasan ukuran file di browser.
+- [x] Workflow deployment GitHub Pages.
+- [ ] Protokol transfer dan pemecahan file menjadi chunk.
+- [ ] Generator QR dinamis.
+- [ ] Pemindai QR melalui kamera.
+- [ ] Rekonstruksi file, checksum, dan unduhan.
 
-Sediakan sertifikat TLS dan private key. Atur lokasi file di `.env`:
+**Catatan:** antarmuka saat ini adalah fondasi awal. Pemilihan file sudah bekerja di browser, tetapi transfer QR belum diimplementasikan. Pemindai kamera nantinya memerlukan secure context (GitHub Pages HTTPS atau localhost).
 
-```env
-HOST=0.0.0.0
-HTTPS_PORT=8443
-TLS_CERT_PATH=certs/server.crt
-TLS_KEY_PATH=certs/server.key
-```
+## Prinsip privasi
 
-Kemudian jalankan:
-
-```bash
-npm start
-```
-
-Buka `https://localhost:8443` pada perangkat yang menjalankan server, atau gunakan alamat IP LAN perangkat tersebut dari perangkat lain.
-
-**Penting:** untuk akses kamera pada perangkat lain, browser membutuhkan secure context. Gunakan sertifikat yang dipercaya oleh perangkat klien (misalnya sertifikat dari CA tepercaya). Sertifikat self-signed biasanya menampilkan peringatan dan tidak otomatis dipercaya. Jangan pernah commit file private key atau file `.env` ke Git.
-
-## Pemeriksaan server
-
-Buka `/health` untuk memeriksa status server.
-
-- HTTP lokal: `http://localhost:3000/health`
-- HTTPS: `https://localhost:8443/health`
+Aplikasi dirancang agar file diproses langsung di perangkat pengirim dan penerima. Tidak ada endpoint upload atau penyimpanan cloud dalam rancangan static ini.
