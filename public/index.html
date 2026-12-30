@@ -90,8 +90,13 @@
         </div>
 
         <div id="broadcast-status" class="broadcast-status" aria-live="polite">Siap dikirim. Minta penerima memindai QR Ready terlebih dahulu.</div>
+        <div class="chunk-selector">
+          <div class="section-title-row compact"><label for="chunk-slider">Pilih posisi QR / chunk</label><strong id="current-chunk">1 / 0</strong></div>
+          <input id="chunk-slider" type="range" min="0" max="0" step="1" value="0" disabled>
+          <div class="range-labels"><span>Chunk pertama</span><span>Chunk terakhir</span></div>
+        </div>
         <div class="qr-progress" id="qr-progress" hidden>
-          <div class="section-title-row compact"><span>QR yang sedang ditampilkan</span><strong id="current-chunk">0 / 0</strong></div>
+          <div class="section-title-row compact"><span>Progres putaran</span></div>
           <div class="progress-track"><span id="sender-progress"></span></div>
         </div>
         <p class="notice">QR Data akan terus berulang dari awal setelah mencapai chunk terakhir. Pengirim berhenti hanya saat tombol STOP ditekan.</p>
@@ -116,6 +121,8 @@
         <div class="section-title-row compact"><strong id="receive-file-label">Transfer</strong><strong id="receive-count">0 / 0</strong></div>
         <div class="progress-track"><span id="receive-progress-bar"></span></div>
         <p id="missing-count" class="muted small"></p>
+        <div class="chunk-legend"><span><i class="legend-dot received"></i>Diterima</span><span><i class="legend-dot missing"></i>Belum diterima</span></div>
+        <div id="receive-chunk-grid" class="chunk-grid" aria-label="Status penerimaan setiap chunk"></div>
       </section>
 
       <section id="download-result" class="download-result" hidden>
