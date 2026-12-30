@@ -5,7 +5,6 @@ const sendView = $("#send-view");
 const receiveView = $("#receive-view");
 const fileInput = $("#file-input");
 const fileSummary = $("#file-summary");
-const prepareButton = $("#prepare-button");
 const prepareStatus = $("#prepare-status");
 const readySection = $("#ready-section");
 const qrImage = $("#qr-image");
@@ -39,6 +38,7 @@ let receivedManifest = null;
 let receivedChunks = new Map();
 let resultObjectUrl = null;
 let scannerRunning = false;
+let prepareSequence = 0;
 
 function showView(view) {
   const sending = view === "send";
@@ -77,9 +77,12 @@ function formatDuration(seconds) {
 
 function renderSelectedFiles() {
   const files = Array.from(fileInput.files || []);
+  if (broadcastTimer) stopBroadcast();
+  prepareSequence += 1;
   preparedTransfer = null;
   readySection.hidden = true;
-  prepareButton.disabled = files.length === 0;
+  sendButton.disabled = true;
+  stopButton.disabled = true;
   prepareStatus.textContent = "";
   if (!files.length) {
     fileSummary.innerHTML = "<strong>Belum ada file dipilih</strong><span>Pilih file untuk melihat daftar dan ukuran totalnya.</span>";
@@ -101,6 +104,7 @@ function renderSelectedFiles() {
     list.append(item);
   });
   fileSummary.replaceChildren(heading, list);
+  prepareTransfer();
 }
 
 async function sha256Hex(buffer) {
@@ -140,13 +144,14 @@ function updateEstimate() {
 }
 
 async function prepareTransfer() {
+  const sequence = ++prepareSequence;
   const files = Array.from(fileInput.files || []);
   if (!files.length) return;
   if (!window.crypto || !crypto.subtle) {
     prepareStatus.textContent = "Web Crypto memerlukan HTTPS atau localhost.";
     return;
   }
-  prepareButton.disabled = true;
+  sendButton.disabled = true;
   prepareStatus.textContent = "Menyiapkan file dan menghitung checksum…";
   readySection.hidden = true;
 
@@ -161,6 +166,7 @@ async function prepareTransfer() {
       const zip = new JSZip();
       files.forEach((file) => zip.file(file.name, file));
       payloadBlob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 3 } });
+      if (sequence !== prepareSequence) return;
       payloadName = "DSP-File-Sender.zip";
       payloadType = "application/zip";
     } else {
@@ -180,6 +186,7 @@ async function prepareTransfer() {
       ? crypto.randomUUID()
       : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
     const payloadHash = await sha256Hex(payloadBytes.buffer);
+    if (sequence !== prepareSequence) return;
     const manifest = {
       kind: "ready", protocol: "DSPFS1", transferId,
       fileCount: files.length, totalBytes, payloadName, payloadType,
@@ -201,11 +208,14 @@ async function prepareTransfer() {
     sendButton.disabled = false;
     broadcastStatus.textContent = "Siap dikirim. Minta penerima memindai QR Ready terlebih dahulu.";
     updateEstimate();
-    prepareStatus.textContent = "Persiapan selesai. QR Ready berhasil dibuat.";
+    prepareStatus.textContent = "Persiapan selesai otomatis. QR Ready berhasil dibuat.";
   } catch (error) {
-    prepareStatus.textContent = error.message || "Gagal menyiapkan file.";
-  } finally {
-    prepareButton.disabled = false;
+    if (sequence === prepareSequence) {
+      preparedTransfer = null;
+      readySection.hidden = true;
+      sendButton.disabled = true;
+      prepareStatus.textContent = error.message || "Gagal menyiapkan file.";
+    }
   }
 }
 
@@ -413,7 +423,6 @@ async function startScanner() {
 
 modeButtons.forEach((button) => button.addEventListener("click", () => showView(button.dataset.view)));
 fileInput.addEventListener("change", renderSelectedFiles);
-prepareButton.addEventListener("click", prepareTransfer);
 sendButton.addEventListener("click", startBroadcast);
 stopButton.addEventListener("click", stopBroadcast);
 speedSlider.addEventListener("input", updateEstimate);
