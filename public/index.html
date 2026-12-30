@@ -7,13 +7,15 @@
   <meta name="description" content="Kirim file secara langsung melalui rangkaian QR Code dinamis.">
   <title>DSP File Sender</title>
   <link rel="stylesheet" href="./css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
   <script src="./js/app.js" defer></script>
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="./" aria-label="DSP File Sender beranda">
-      <span class="brand-mark">DSP</span>
-      <span>File Sender</span>
+      <span class="brand-mark">DSP</span><span>File Sender</span>
     </a>
     <span class="privacy-label">Transfer langsung · Tanpa cloud</span>
   </header>
@@ -22,7 +24,7 @@
     <section class="hero">
       <p class="eyebrow">DIRECT OPTICAL TRANSFER</p>
       <h1>Kirim file lewat <span>QR Code.</span></h1>
-      <p class="intro">Pindahkan file antarperangkat melalui layar dan kamera. File tidak perlu diunggah ke server penyimpanan.</p>
+      <p class="intro">Pindahkan file antarperangkat melalui layar dan kamera. File tidak diunggah ke server penyimpanan.</p>
     </section>
 
     <nav class="mode-switch" aria-label="Mode transfer">
@@ -32,40 +34,101 @@
 
     <section id="send-view" class="panel" aria-labelledby="send-title">
       <div class="panel-heading">
-        <div>
-          <p class="step-label">MODE PENGIRIM</p>
-          <h2 id="send-title">Pilih file</h2>
-        </div>
+        <div><p class="step-label">MODE PENGIRIM</p><h2 id="send-title">Pilih file</h2></div>
         <span class="step-number">01</span>
       </div>
+
       <label class="dropzone" for="file-input">
         <span class="upload-icon" aria-hidden="true">＋</span>
         <strong>Pilih satu atau beberapa file</strong>
-        <span>File diproses di browser perangkat ini.</span>
+        <span>File diproses secara lokal di browser perangkat ini.</span>
         <span class="choose-button">Pilih file</span>
       </label>
       <input id="file-input" class="visually-hidden" type="file" multiple>
+
       <div id="file-summary" class="file-summary" aria-live="polite">
         <strong>Belum ada file dipilih</strong>
         <span>Pilih file untuk melihat daftar dan ukuran totalnya.</span>
       </div>
-      <p class="notice">Mesin pemecah file dan generator QR akan ditambahkan pada tahap berikutnya. Belum ada data yang dikirim pada versi ini.</p>
+
+      <div class="action-row">
+        <button id="prepare-button" class="button button-primary" type="button" disabled>Siapkan QR</button>
+        <span id="prepare-status" class="muted small" role="status"></span>
+      </div>
+
+      <section id="ready-section" class="transfer-section" hidden>
+        <div class="section-title-row">
+          <div><p class="step-label">TAHAP PERSIAPAN</p><h3>QR Ready</h3></div>
+          <span class="status-pill status-ready">READY</span>
+        </div>
+        <div class="qr-layout">
+          <div class="qr-frame"><img id="qr-image" alt="QR code transfer" hidden></div>
+          <p id="qr-caption" class="muted small">Pindai QR Ready dari perangkat penerima.</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat"><span>Jumlah file</span><strong id="stat-files">—</strong></div>
+          <div class="stat"><span>Total ukuran</span><strong id="stat-size">—</strong></div>
+          <div class="stat"><span>Jumlah chunk</span><strong id="stat-chunks">—</strong></div>
+          <div class="stat"><span>Ukuran payload</span><strong id="stat-payload">—</strong></div>
+        </div>
+
+        <div class="speed-control">
+          <div class="section-title-row compact">
+            <label for="speed-slider">Kecepatan pergantian QR</label>
+            <strong id="speed-value">1.000 ms</strong>
+          </div>
+          <input id="speed-slider" type="range" min="300" max="2000" step="100" value="1000">
+          <div class="range-labels"><span>300 ms · Cepat</span><span>2.000 ms · Lambat</span></div>
+        </div>
+
+        <div class="estimate-card">
+          <span>Estimasi satu putaran</span>
+          <strong id="estimate-value">—</strong>
+          <small>Estimasi nominal; belum termasuk waktu rendering dan pembacaan kamera.</small>
+        </div>
+
+        <div id="broadcast-status" class="broadcast-status" aria-live="polite">Siap dikirim. Minta penerima memindai QR Ready terlebih dahulu.</div>
+        <div class="qr-progress" id="qr-progress" hidden>
+          <div class="section-title-row compact"><span>QR yang sedang ditampilkan</span><strong id="current-chunk">0 / 0</strong></div>
+          <div class="progress-track"><span id="sender-progress"></span></div>
+        </div>
+        <div class="action-row">
+          <button id="send-button" class="button button-primary" type="button" disabled>KIRIM</button>
+          <button id="stop-button" class="button button-danger" type="button" disabled>STOP</button>
+        </div>
+        <p class="notice">QR Data akan terus berulang dari awal setelah mencapai chunk terakhir. Pengirim berhenti hanya saat tombol STOP ditekan.</p>
+      </section>
+      <p class="notice">Transfer menggunakan layar dan kamera secara langsung. Jangan tutup halaman selama proses berlangsung.</p>
     </section>
 
     <section id="receive-view" class="panel" aria-labelledby="receive-title" hidden>
       <div class="panel-heading">
-        <div>
-          <p class="step-label">MODE PENERIMA</p>
-          <h2 id="receive-title">Terima file</h2>
-        </div>
+        <div><p class="step-label">MODE PENERIMA</p><h2 id="receive-title">Terima file</h2></div>
         <span class="step-number">02</span>
       </div>
-      <div class="receiver-placeholder">
-        <span class="camera-icon" aria-hidden="true">◎</span>
-        <strong>Area pemindai QR</strong>
-        <p>Pemindai kamera akan tersedia setelah protokol transfer dan perakitan chunk selesai dibuat.</p>
+      <p class="receiver-instruction">Tekan mulai, lalu arahkan kamera ke QR Ready pada perangkat pengirim. Setelah itu pindai QR Data yang berganti otomatis.</p>
+      <div id="reader" class="reader"></div>
+      <div class="action-row">
+        <button id="scan-button" class="button button-primary" type="button">Mulai kamera</button>
+        <button id="scan-stop-button" class="button button-secondary" type="button" disabled>Hentikan kamera</button>
       </div>
-      <p class="notice">Saat pemindai diimplementasikan, browser akan meminta izin kamera. Akses kamera memerlukan HTTPS atau localhost.</p>
+      <div id="receive-status" class="receive-status" role="status" aria-live="polite">Menunggu kamera diaktifkan.</div>
+
+      <section id="receive-progress" class="receive-progress" hidden>
+        <div class="section-title-row compact"><strong id="receive-file-label">Transfer</strong><strong id="receive-count">0 / 0</strong></div>
+        <div class="progress-track"><span id="receive-progress-bar"></span></div>
+        <p id="missing-count" class="muted small"></p>
+      </section>
+
+      <section id="download-result" class="download-result" hidden>
+        <span class="status-pill status-complete">COMPLETE</span>
+        <h3 id="result-title">Transfer berhasil!</h3>
+        <p id="result-description" class="muted small"></p>
+        <img id="image-preview" class="image-preview" alt="Preview gambar yang diterima" hidden>
+        <a id="download-link" class="button button-primary download-button" href="#" download>Download</a>
+      </section>
+      <p class="notice">Penerima memeriksa seluruh chunk dan SHA-256 secara mandiri. Tidak ada konfirmasi yang dikirim kembali ke pengirim.</p>
     </section>
 
     <section class="how-it-works">
@@ -78,9 +141,6 @@
     </section>
   </main>
 
-  <footer>
-    <span>DSP File Sender</span>
-    <span>Eksperimen transfer optik langsung</span>
-  </footer>
+  <footer><span>DSP File Sender</span><span>Transfer optik langsung · Satu arah</span></footer>
 </body>
 </html>
