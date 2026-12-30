@@ -100,3 +100,10 @@ footer { display: flex; justify-content: space-between; gap: 12px; padding: 20px
   .stats-grid { gap: 7px; }
   .stat { padding: 10px; }
 }
+/* Keep sender controls close to the QR they operate. */
+.qr-layout { gap: 5px; margin: 10px 0 4px; }
+.qr-layout .qr-frame { min-height: 230px; }
+.qr-layout .qr-frame img { max-width: 226px; }
+#ready-section > .action-row { margin-top: 7px; margin-bottom: 15px; }
+.prepare-status { min-height: 0; margin: 10px 0 0; line-height: 1.5; }
+.prepare-status:empty { display: none; }
