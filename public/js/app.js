@@ -82,6 +82,7 @@ function renderSelectedFiles() {
   if (broadcastTimer) stopBroadcast();
   prepareSequence += 1;
   preparedTransfer = null;
+  chunkSlider.disabled = true;
   readySection.hidden = true;
   sendButton.disabled = true;
   stopButton.disabled = true;
